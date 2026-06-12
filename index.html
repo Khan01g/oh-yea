@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A premium, interactive and magical greeting website created especially for Rahat, featuring customized ambient sounds and dynamic visual effects.">
+  <title>A Special Magic for Rahat</title>
+  
+  <!-- CSS Styling -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Floating Starfield Background Particle Canvas -->
+  <canvas id="particle-canvas"></canvas>
+
+  <!-- Main App Wrapper -->
+  <div id="app-container">
+    <main>
+      
+      <!-- SCREEN 1: Envelope Welcome Screen -->
+      <section id="envelope-screen" class="envelope-screen">
+        <div class="envelope-title-container">
+          <h1 class="envelope-title">For Rahat</h1>
+          <p class="envelope-subtitle">A digital token of appreciation & friendship</p>
+        </div>
+        
+        <!-- Interactive Envelope Wrapper -->
+        <div id="envelope-wrapper" class="envelope-wrapper">
+          <div class="envelope-flap"></div>
+          
+          <!-- Golden Wax Seal Image Centerpiece -->
+          <div id="envelope-seal" class="envelope-seal">
+            <img src="seal.png" alt="Premium Gold Wax Seal">
+          </div>
+        </div>
+        
+        <p class="click-prompt" id="envelope-hint">Click the seal to open the letter</p>
+      </section>
+
+      <!-- SCREEN 2: Main Immersive Card Dashboard -->
+      <section id="card-screen" class="card-screen">
+        <div class="card-wrapper">
+          
+          <!-- Card Header & Navigation -->
+          <header class="card-header">
+            <div class="card-title-group">
+              <span class="card-subtitle">Personal Note</span>
+              <h1 class="card-title">Hello, Rahat!</h1>
+            </div>
+            
+            <nav class="card-tabs" id="card-tabs-nav">
+              <button class="tab-btn active" id="tab-btn-greeting" data-tab="tab-greeting">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+                Message
+              </button>
+              <button class="tab-btn" id="tab-btn-memories" data-tab="tab-memories">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                Qualities
+              </button>
+              <button class="tab-btn" id="tab-btn-wishes" data-tab="tab-wishes">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+                Make a Wish
+              </button>
+            </nav>
+          </header>
+
+          <!-- Card Content Body -->
+          <div class="card-body">
+            
+            <!-- Tab 1: Heartfelt Greeting -->
+            <article id="tab-greeting" class="tab-content active">
+              <div class="note-container">
+                <div class="note-text">
+                  <p class="note-paragraph">
+                    Hey <strong>Rahat</strong>,
+                  </p>
+                  <p class="note-paragraph">
+                    Just wanted to take a quick moment to say how much I value our friendship. Having a friend who is always supportive, authentic, and ready to laugh at the most random things makes a massive difference in life.
+                  </p>
+                  <p class="note-paragraph">
+                    You bring amazing positive energy, intelligence, and humor to every conversation. I hope this small interactive page brings a smile to your face today. You deserve the absolute best, always!
+                  </p>
+                  <p class="note-signature">— Your Friend</p>
+                </div>
+                
+                <div class="note-visual">
+                  <div class="circle-glow"></div>
+                  <div class="seal-display">
+                    <img src="seal.png" alt="Wax Seal Display">
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <!-- Tab 2: Flip-Deck Memories / Qualities -->
+            <article id="tab-memories" class="tab-content">
+              <div class="memories-container">
+                
+                <!-- Card 1: Reliability -->
+                <div class="flip-card" id="memory-card-1">
+                  <div class="flip-card-inner">
+                    <div class="flip-card-front">
+                      <div class="card-icon">🤝</div>
+                      <h2 class="card-front-title">Reliability</h2>
+                      <p class="card-front-desc">Hover or tap to flip</p>
+                    </div>
+                    <div class="flip-card-back">
+                      <p class="card-back-text">
+                        You're the kind of friend who's always there, offering support and wisdom through thick and thin. Rock-solid and dependable.
+                      </p>
+                      <span class="card-back-tag">Core Value</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Card 2: Great Energy -->
+                <div class="flip-card" id="memory-card-2">
+                  <div class="flip-card-inner">
+                    <div class="flip-card-front">
+                      <div class="card-icon">⚡</div>
+                      <h2 class="card-front-title">Energy</h2>
+                      <p class="card-front-desc">Hover or tap to flip</p>
+                    </div>
+                    <div class="flip-card-back">
+                      <p class="card-back-text">
+                        Your quick wit, intelligence, and sense of humor can brighten up even the dullest days. Countless great laughs!
+                      </p>
+                      <span class="card-back-tag">Always Legendary</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Card 3: Inspiration -->
+                <div class="flip-card" id="memory-card-3">
+                  <div class="flip-card-inner">
+                    <div class="flip-card-front">
+                      <div class="card-icon">💡</div>
+                      <h2 class="card-front-title">Inspiration</h2>
+                      <p class="card-front-desc">Hover or tap to flip</p>
+                    </div>
+                    <div class="flip-card-back">
+                      <p class="card-back-text">
+                        Whether brainstorming cool concepts, pursuing new skills, or learning, you approach everything with a spark of creativity.
+                      </p>
+                      <span class="card-back-tag">Brilliant Mind</span>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+            </article>
+
+            <!-- Tab 3: Wishing Well -->
+            <article id="tab-wishes" class="tab-content">
+              <div class="wishing-container">
+                <div class="wishing-intro">
+                  <h2 class="wishing-title">Light a Wish</h2>
+                  <p class="wishing-desc">
+                    Click the golden wishing candle below, make a silent wish for the future, and launch glowing cosmic embers into the night sky!
+                  </p>
+                </div>
+                
+                <!-- Wishing Candle Graphic -->
+                <div class="candle-wrapper" id="candle-interactive" role="button" aria-label="Interactive candle. Click to light and make a wish.">
+                  <div class="glow-halo" id="candle-halo"></div>
+                  <div class="candle-flame" id="candle-flame"></div>
+                  <div class="candle-wick"></div>
+                  <div class="candle-body"></div>
+                </div>
+                
+                <button class="wish-btn" id="wish-trigger-btn">Make a Wish</button>
+              </div>
+            </article>
+
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Floating Ambient Sound Controller -->
+    <div class="music-controller" id="music-container">
+      <button class="music-disc" id="music-toggle-btn" aria-label="Toggle ambient music"></button>
+      <span class="music-text" id="music-label">Ambience: Off</span>
+    </div>
+  </div>
+
+  <!-- JS Implementation -->
+  <script src="app.js"></script>
+</body>
+</html>

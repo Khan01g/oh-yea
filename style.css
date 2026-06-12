@@ -1,0 +1,860 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,800;1,400&display=swap');
+
+:root {
+  /* Design Tokens */
+  --bg-primary: hsl(260, 45%, 8%);
+  --bg-secondary: hsl(260, 40%, 12%);
+  --glass-bg: hsla(260, 30%, 15%, 0.45);
+  --glass-bg-hover: hsla(260, 30%, 20%, 0.65);
+  --glass-border: hsla(260, 40%, 40%, 0.25);
+  --glass-border-focus: hsla(260, 50%, 60%, 0.45);
+  
+  --color-text: hsl(210, 20%, 95%);
+  --color-text-muted: hsl(260, 15%, 75%);
+  
+  /* Accents */
+  --accent-gold: hsl(43, 90%, 65%);
+  --accent-rose: hsl(330, 85%, 65%);
+  --accent-purple: hsl(275, 85%, 65%);
+  --accent-cyan: hsl(185, 85%, 65%);
+  
+  --font-sans: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-serif: 'Playfair Display', Georgia, serif;
+  
+  --transition-slow: 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-medium: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-fast: 0.2s ease;
+  
+  --glow-gold: 0 0 20px hsla(43, 90%, 65%, 0.3);
+  --glow-purple: 0 0 30px hsla(275, 85%, 65%, 0.2);
+}
+
+/* Reset & Scrollbar */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: radial-gradient(circle at 50% 50%, var(--bg-secondary) 0%, var(--bg-primary) 100%);
+  color: var(--color-text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-primary);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--glass-border);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--glass-border-focus);
+}
+
+/* HTML5 Canvas Background */
+#particle-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* App Container */
+#app-container {
+  width: 100%;
+  max-width: 1200px;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  position: relative;
+  z-index: 1;
+}
+
+/* ==========================================================================
+   Screen 1: The Envelope (Welcome State)
+   ========================================================================== */
+.envelope-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 30px;
+  width: 100%;
+  max-width: 500px;
+  perspective: 1000px;
+  transition: opacity var(--transition-slow), transform var(--transition-slow);
+}
+
+.envelope-screen.hidden {
+  opacity: 0;
+  transform: translateY(-50px) scale(0.9);
+  pointer-events: none;
+}
+
+.envelope-wrapper {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: hsla(260, 35%, 12%, 0.7);
+  border: 2px solid var(--glass-border);
+  border-radius: 16px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), var(--glow-purple);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition: transform var(--transition-medium), box-shadow var(--transition-medium);
+}
+
+.envelope-wrapper::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, hsla(43, 90%, 65%, 0.05) 0%, transparent 100%);
+  pointer-events: none;
+}
+
+.envelope-wrapper:hover {
+  transform: translateY(-5px) rotateX(5deg);
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6), var(--glow-gold), var(--glow-purple);
+  border-color: var(--glass-border-focus);
+}
+
+/* Flaps */
+.envelope-flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 50%;
+  background: hsla(260, 30%, 15%, 0.85);
+  border-bottom: 2px solid var(--glass-border);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: top;
+  transition: transform var(--transition-slow);
+  z-index: 3;
+}
+
+.envelope-wrapper:hover .envelope-flap {
+  /* flap starts unfolding slightly on hover */
+  transform: rotateX(20deg);
+}
+
+.envelope-opened .envelope-flap {
+  transform: rotateX(180deg);
+  z-index: 1;
+}
+
+/* Seal */
+.envelope-seal {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 4;
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--accent-gold) 0%, hsl(35, 80%, 45%) 100%);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4), var(--glow-gold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform var(--transition-medium), filter var(--transition-medium);
+}
+
+.envelope-seal img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.envelope-wrapper:hover .envelope-seal {
+  transform: translate(-50%, -50%) scale(1.1) rotate(5deg);
+  filter: brightness(1.1);
+}
+
+/* Floating message on seal click */
+.click-prompt {
+  font-size: 0.85rem;
+  color: var(--accent-gold);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  font-weight: 600;
+  animation: pulse-glow 2s infinite ease-in-out;
+  margin-top: 10px;
+}
+
+@keyframes pulse-glow {
+  0%, 100% {
+    opacity: 0.6;
+    text-shadow: none;
+  }
+  50% {
+    opacity: 1;
+    text-shadow: 0 0 10px var(--accent-gold);
+  }
+}
+
+.envelope-title-container {
+  text-align: center;
+}
+
+.envelope-title {
+  font-family: var(--font-serif);
+  font-size: 2.2rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--color-text) 30%, var(--accent-gold) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 5px;
+}
+
+.envelope-subtitle {
+  font-size: 0.95rem;
+  color: var(--color-text-muted);
+  letter-spacing: 1px;
+}
+
+/* ==========================================================================
+   Screen 2: The Main Greeting Card
+   ========================================================================== */
+.card-screen {
+  width: 100%;
+  max-width: 850px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  opacity: 0;
+  transform: translateY(60px) scale(0.95);
+  transition: opacity var(--transition-slow), transform var(--transition-slow);
+  pointer-events: none;
+  position: absolute;
+  top: auto;
+}
+
+.card-screen.visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: all;
+  position: relative;
+}
+
+/* Main Card Wrapper */
+.card-wrapper {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-radius: 24px;
+  box-shadow: 0 20px 80px rgba(0, 0, 0, 0.4), var(--glow-purple);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: 520px;
+  transition: border-color var(--transition-medium);
+}
+
+.card-wrapper:hover {
+  border-color: var(--glass-border-focus);
+}
+
+/* Card Header */
+.card-header {
+  padding: 30px 40px 20px 40px;
+  border-bottom: 1px solid var(--glass-border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.card-title-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.card-subtitle {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  color: var(--accent-rose);
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.card-title {
+  font-family: var(--font-serif);
+  font-size: 2rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, #ffffff 40%, var(--accent-gold) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Dynamic Tab System */
+.card-tabs {
+  display: flex;
+  gap: 10px;
+  background: rgba(0, 0, 0, 0.2);
+  padding: 6px;
+  border-radius: 12px;
+  border: 1px solid var(--glass-border);
+}
+
+.tab-btn {
+  background: transparent;
+  border: none;
+  padding: 10px 20px;
+  color: var(--color-text-muted);
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  font-weight: 600;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tab-btn:hover {
+  color: var(--color-text);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.tab-btn.active {
+  color: var(--bg-primary);
+  background: linear-gradient(135deg, var(--accent-gold) 0%, hsl(35, 90%, 55%) 100%);
+  box-shadow: var(--glow-gold);
+}
+
+/* Card Content Body */
+.card-body {
+  padding: 40px;
+  flex-grow: 1;
+  position: relative;
+  overflow: hidden;
+}
+
+.tab-content {
+  display: none;
+  opacity: 0;
+  transform: translateY(15px);
+  transition: opacity var(--transition-medium), transform var(--transition-medium);
+  height: 100%;
+}
+
+.tab-content.active {
+  display: flex;
+  flex-direction: column;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ==========================================================================
+   Tab 1: Appreciation Note
+   ========================================================================== */
+.note-container {
+  display: flex;
+  gap: 40px;
+  align-items: center;
+  justify-content: space-between;
+  height: 100%;
+}
+
+.note-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.note-paragraph {
+  font-size: 1.1rem;
+  line-height: 1.7;
+  color: var(--color-text);
+  font-weight: 300;
+}
+
+.note-paragraph strong {
+  font-weight: 600;
+  color: var(--accent-gold);
+}
+
+.note-signature {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.3rem;
+  color: var(--accent-rose);
+  align-self: flex-start;
+  margin-top: 10px;
+  border-bottom: 1px dashed var(--accent-rose);
+  padding-bottom: 4px;
+}
+
+.note-visual {
+  width: 250px;
+  height: 250px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.circle-glow {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--accent-purple) 0%, transparent 70%);
+  opacity: 0.3;
+  animation: pulse-glow-circle 4s infinite ease-in-out alternate;
+}
+
+@keyframes pulse-glow-circle {
+  0% { transform: scale(0.9); opacity: 0.2; }
+  100% { transform: scale(1.1); opacity: 0.4; }
+}
+
+.seal-display {
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  border: 3px solid var(--accent-gold);
+  box-shadow: var(--glow-gold);
+  z-index: 2;
+  overflow: hidden;
+  animation: slow-rotate 25s infinite linear;
+}
+
+.seal-display img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@keyframes slow-rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* ==========================================================================
+   Tab 2: Memories Flip-Deck
+   ========================================================================== */
+.memories-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 25px;
+  justify-content: center;
+  align-items: center;
+}
+
+/* 3D Flip Cards */
+.flip-card {
+  background-color: transparent;
+  height: 280px;
+  perspective: 1000px;
+  cursor: pointer;
+}
+
+.flip-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  text-align: center;
+  transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+  transform-style: preserve-3d;
+}
+
+.flip-card.flipped .flip-card-inner {
+  transform: rotateY(180deg);
+}
+
+.flip-card-front, .flip-card-back {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  border-radius: 16px;
+  border: 1px solid var(--glass-border);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 24px;
+}
+
+.flip-card-front {
+  background: hsla(260, 30%, 15%, 0.6);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: white;
+  gap: 15px;
+}
+
+.flip-card-back {
+  background: linear-gradient(135deg, hsla(260, 40%, 25%, 0.8) 0%, hsla(280, 50%, 20%, 0.8) 100%);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: white;
+  transform: rotateY(180deg);
+  justify-content: space-between;
+}
+
+.card-icon {
+  font-size: 2.5rem;
+  background: linear-gradient(135deg, var(--accent-gold) 0%, var(--accent-rose) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.card-front-title {
+  font-family: var(--font-serif);
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.card-front-desc {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+.card-back-text {
+  font-size: 0.95rem;
+  line-height: 1.6;
+  font-weight: 300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-grow: 1;
+}
+
+.card-back-tag {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--accent-gold);
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   Tab 3: Wishing Well
+   ========================================================================== */
+.wishing-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 30px;
+  text-align: center;
+  height: 100%;
+}
+
+.wishing-intro {
+  max-width: 500px;
+}
+
+.wishing-title {
+  font-family: var(--font-serif);
+  font-size: 1.8rem;
+  color: var(--accent-gold);
+  margin-bottom: 10px;
+}
+
+.wishing-desc {
+  font-size: 0.95rem;
+  color: var(--color-text-muted);
+  line-height: 1.5;
+}
+
+/* Animated Digital Candle / Lamp */
+.candle-wrapper {
+  position: relative;
+  width: 120px;
+  height: 180px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.candle-body {
+  width: 50px;
+  height: 90px;
+  background: linear-gradient(to right, hsl(43, 80%, 40%) 0%, var(--accent-gold) 50%, hsl(43, 80%, 35%) 100%);
+  border-radius: 6px 6px 4px 4px;
+  position: relative;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+  overflow: hidden;
+}
+
+.candle-body::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 10%;
+  width: 80%;
+  height: 10px;
+  background: rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+}
+
+.candle-wick {
+  width: 4px;
+  height: 15px;
+  background: #222;
+  position: absolute;
+  top: -15px;
+}
+
+.candle-flame {
+  width: 24px;
+  height: 45px;
+  background: radial-gradient(circle at 50% 80%, var(--accent-gold) 20%, var(--accent-rose) 60%, transparent 100%);
+  border-radius: 50% 50% 20% 20%;
+  position: absolute;
+  top: -55px;
+  transform-origin: bottom center;
+  animation: flicker 1.5s infinite alternate ease-in-out;
+  filter: drop-shadow(0 0 10px hsla(43, 90%, 65%, 0.8));
+  opacity: 0;
+  transition: opacity var(--transition-medium);
+}
+
+.candle-flame.lit {
+  opacity: 1;
+}
+
+@keyframes flicker {
+  0% { transform: scale(1) rotate(-1deg); }
+  20% { transform: scale(0.95) rotate(1deg); }
+  40% { transform: scale(1.05) rotate(-0.5deg); }
+  60% { transform: scale(1) rotate(1.5deg); }
+  80% { transform: scale(1.02) rotate(-1.5deg); }
+  100% { transform: scale(0.97) rotate(0deg); }
+}
+
+.glow-halo {
+  position: absolute;
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  background: radial-gradient(circle, hsla(43, 90%, 65%, 0.25) 0%, transparent 70%);
+  top: -110px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--transition-medium);
+}
+
+.glow-halo.lit {
+  opacity: 1;
+}
+
+/* Button */
+.wish-btn {
+  background: transparent;
+  border: 2px solid var(--accent-gold);
+  color: var(--accent-gold);
+  padding: 12px 28px;
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  font-weight: 600;
+  border-radius: 30px;
+  cursor: pointer;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  transition: all var(--transition-fast);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.wish-btn:hover {
+  background: linear-gradient(135deg, var(--accent-gold) 0%, hsl(35, 90%, 55%) 100%);
+  color: var(--bg-primary);
+  box-shadow: var(--glow-gold);
+  transform: translateY(-2px);
+}
+
+.wish-btn:active {
+  transform: translateY(0);
+}
+
+.wish-btn.disabled {
+  border-color: var(--glass-border);
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+  pointer-events: none;
+  box-shadow: none;
+  background: transparent;
+}
+
+/* ==========================================================================
+   Sound Ambient Controller
+   ========================================================================== */
+.music-controller {
+  position: fixed;
+  bottom: 25px;
+  right: 25px;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--glass-border);
+  padding: 8px 16px 8px 8px;
+  border-radius: 40px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  transition: transform var(--transition-fast), border-color var(--transition-fast);
+}
+
+.music-controller:hover {
+  border-color: var(--glass-border-focus);
+  transform: scale(1.05);
+}
+
+.music-disc {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: radial-gradient(circle at center, #222 30%, #111 70%);
+  border: 2px solid var(--glass-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: relative;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+}
+
+.music-disc::after {
+  content: '';
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-rose);
+}
+
+.music-disc.playing {
+  animation: disc-spin 4s linear infinite;
+  border-color: var(--accent-rose);
+  box-shadow: 0 0 10px hsla(330, 85%, 65%, 0.3);
+}
+
+@keyframes disc-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.music-text {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--color-text-muted);
+}
+
+.music-disc.playing + .music-text {
+  color: var(--color-text);
+}
+
+/* ==========================================================================
+   Responsive & Adaptive Layouts
+   ========================================================================== */
+@media (max-width: 768px) {
+  .card-header {
+    padding: 20px;
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+    gap: 20px;
+  }
+  
+  .card-title-group {
+    align-items: center;
+  }
+  
+  .card-tabs {
+    justify-content: center;
+    overflow-x: auto;
+  }
+
+  .tab-btn {
+    padding: 8px 14px;
+    font-size: 0.8rem;
+  }
+  
+  .card-body {
+    padding: 24px;
+  }
+  
+  .note-container {
+    flex-direction: column-reverse;
+    gap: 30px;
+    text-align: center;
+  }
+  
+  .note-text {
+    align-items: center;
+  }
+  
+  .note-visual {
+    width: 180px;
+    height: 180px;
+  }
+  
+  .seal-display {
+    width: 100px;
+    height: 100px;
+  }
+  
+  .memories-container {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  
+  .flip-card {
+    height: 220px;
+  }
+}
+
+@media (max-width: 480px) {
+  .envelope-title {
+    font-size: 1.8rem;
+  }
+  
+  .card-title {
+    font-size: 1.6rem;
+  }
+  
+  .note-paragraph {
+    font-size: 1rem;
+  }
+}
